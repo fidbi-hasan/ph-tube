@@ -1,3 +1,12 @@
+// remove active class
+function removeActiveClass() {
+  const activeButtons = document.getElementsByClassName('active');
+
+  for(const activeButton of activeButtons) {
+    activeButton.classList.remove('active');
+  }
+}
+
 // fetch categories
 function fetchCategories() {
   fetch('https://openapi.programming-hero.com/api/phero-tube/categories')
@@ -9,7 +18,11 @@ function fetchCategories() {
 function fetchVideos() {
   fetch('https://openapi.programming-hero.com/api/phero-tube/videos')
   .then((res) => res.json())
-  .then((data) => showVideos(data.videos))
+  .then((data) => {
+    removeActiveClass();
+    document.getElementById('btn-all-videos').classList.add('active');
+    showVideos(data.videos)
+  })
 }
 
 // fetch videos by category
@@ -18,7 +31,13 @@ const fetchVideosByCategory = (categoryId) => {
 
   fetch(url)
   .then((res) => res.json())
-  .then((data) => showVideos(data.category))
+  .then((data) => {
+    removeActiveClass();
+
+    const clickedBtn = document.getElementById(`btn-${categoryId}`);
+    clickedBtn.classList.add('active');
+    showVideos(data.category)
+  })
 }
 
 // show categories
@@ -30,7 +49,7 @@ function showCategories(categories) {
     const categoryDiv = document.createElement('div');
 
     categoryDiv.innerHTML = `
-      <button onclick="fetchVideosByCategory(${categoryObj.category_id})" class="btn btn-sm hover:bg-[#FF1F3D] hover:text-white">${categoryObj.category}</button>
+      <button id="btn-${categoryObj.category_id}" onclick="fetchVideosByCategory(${categoryObj.category_id})" class="btn btn-sm hover:bg-[#FF1F3D] hover:text-white">${categoryObj.category}</button>
     `
 
     categoryContainer.appendChild(categoryDiv);
@@ -39,10 +58,20 @@ function showCategories(categories) {
 
 // show videos
 const showVideos = (videos) => {
-  console.log(videos);
   const videoContainer = document.getElementById('video-container');
 
   videoContainer.innerHTML = "";
+
+  if (videos.length === 0) {
+    videoContainer.innerHTML = `
+      <div class="py-20 col-span-full flex flex-col justify-center items-center text-center">
+        <img class="w-[120px]" src="assets/Icon.png">
+        <h2 class="text-2xl font-bold">Oops!! Sorry, There is no content here</h2>
+      </div>
+    `;
+
+    return;
+  }
 
   videos.forEach(video => {
     const videoCard = document.createElement('div');
