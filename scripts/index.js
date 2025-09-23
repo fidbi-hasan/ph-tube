@@ -41,6 +41,53 @@ const fetchVideosByCategory = (categoryId) => {
   })
 }
 
+// fetch video details
+const fetchVideoDetails = (videoId) => {
+  const url = `https://openapi.programming-hero.com/api/phero-tube/video/${videoId}`;
+
+  fetch(url)
+  .then((res) => res.json())
+  .then((data) => {showVideoDetails(data.video)})
+}
+
+// show video details
+const showVideoDetails = (video) => {
+  /* video posting date formatting code provided by chatGPT */
+  const videoPostingDate = new Date(video.others.posted_date * 86400000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
+  document.getElementById('video_details').showModal();
+
+  const videoDetailsContainer = document.getElementById('video-details-container');
+
+  videoDetailsContainer.innerHTML = `
+    <div class="card bg-base-100">
+      <figure>
+        <img class="w-full h-[150px] object-cover rounded-lg"
+          src="${video.thumbnail}"
+          alt="Shoes" />
+      </figure>
+      <div class="flex gap-3 py-3">
+        <div>
+          <div class="avatar">
+            <div class="ring-primary ring-offset-base-100 w-7 rounded-full ring-1 ring-offset-2">
+              <img src="${video.authors[0].profile_picture}" />
+            </div>
+          </div>
+        </div>
+        <div>
+          <h2 class="text-[16px] font-bold">${video.title}</h2>
+          <p class="text-[14px] flex gap-1 text-gray-400 hover:text-gray-600">${video.authors[0].profile_name} <img class="w-5" src="https://img.icons8.com/?size=96&id=2sZ0sdlG9kWP&format=png"></p>
+          <p class="py-2 text-[13px] text-justify text-gray-500">${video.description}</p>
+          <div class="flex gap-3 pt-2">
+            <p class="text-[14px] flex gap-1 text-gray-400 hover:text-gray-600"><img class="w-5" src="https://img.icons8.com/?size=32&id=43798&format=png"> ${video.others.views} views</p>
+            <p class="text-[14px] flex gap-1 text-gray-400 hover:text-gray-600"><img class="w-5" src="https://img.icons8.com/?size=100&id=23&format=png"> Posted on: ${videoPostingDate}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 // show categories
 function showCategories(categories) {
 
@@ -75,14 +122,17 @@ const showVideos = (videos) => {
   }
 
   videos.forEach(video => {
+    /* video posting date formatting code provided by chatGPT */
+    const videoPostingDate = new Date(video.others.posted_date * 86400000).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+
     const videoCard = document.createElement('div');
     videoCard.innerHTML =  `
       <div class="card bg-base-100">
         <figure class="relative">
-          <img class="w-full h-[150px] object-cover"
+          <img class="w-full h-[150px] object-cover rounded-lg"
             src="${video.thumbnail}"
             alt="Shoes" />
-          <span class="text-sm absolute bg-black text-white px-2 rounded bottom-2 right-2">3hrs 56 min ago</span>
+          <span class="text-xs absolute bg-[#00000080] text-white px-2 py-1 rounded bottom-2 right-2">${videoPostingDate}</span>
         </figure>
         <div class="flex gap-3 py-3">
           <div>
@@ -98,6 +148,7 @@ const showVideos = (videos) => {
             <p class="text-[14px] text-gray-400">${video.others.views} views</p>
           </div>
         </div>
+        <button onclick="fetchVideoDetails('${video.video_id}')" class="btn btn-block">View</button>
       </div>
     `;
 
