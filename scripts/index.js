@@ -16,8 +16,8 @@ function fetchCategories() {
 }
 
 // fetch videos
-function fetchVideos() {
-  fetch('https://openapi.programming-hero.com/api/phero-tube/videos')
+function fetchVideos(searchText = '') {
+  fetch(`https://openapi.programming-hero.com/api/phero-tube/videos?title=${searchText}`)
   .then((res) => res.json())
   .then((data) => {
     removeActiveClass();
@@ -76,11 +76,11 @@ const showVideoDetails = (video) => {
         </div>
         <div>
           <h2 class="text-[16px] font-bold">${video.title}</h2>
-          <p class="text-[14px] flex gap-1 text-gray-400 hover:text-gray-600">${video.authors[0].profile_name} <img class="w-5" src="https://img.icons8.com/?size=96&id=2sZ0sdlG9kWP&format=png"></p>
+          <p class="text-[14px] flex gap-1 text-gray-400 hover:text-gray-600">${video.authors[0].profile_name} ${video.authors[0].verified ? `<img class="w-5" src="https://img.icons8.com/?size=96&id=2sZ0sdlG9kWP&format=png">` : ''}</p>
           <p class="py-2 text-[13px] text-justify text-gray-500">${video.description}</p>
           <div class="flex gap-3 pt-2">
             <p class="text-[14px] flex gap-1 text-gray-400 hover:text-gray-600"><img class="w-5" src="https://img.icons8.com/?size=32&id=43798&format=png"> ${video.others.views} views</p>
-            <p class="text-[14px] flex gap-1 text-gray-400 hover:text-gray-600"><img class="w-5" src="https://img.icons8.com/?size=100&id=23&format=png"> Posted on: ${videoPostingDate}</p>
+            <p class="text-[14px] flex gap-1 text-gray-400 hover:text-gray-600"><img class="w-5" src="https://img.icons8.com/?size=100&id=23&format=png"> Posted on: ${videoPostingDate === 'Invalid Date' ? '1 January 1970' : videoPostingDate}</p>
           </div>
         </div>
       </div>
@@ -132,7 +132,7 @@ const showVideos = (videos) => {
           <img class="w-full h-[150px] object-cover rounded-lg"
             src="${video.thumbnail}"
             alt="Shoes" />
-          <span class="text-xs absolute bg-[#00000080] text-white px-2 py-1 rounded bottom-2 right-2">${videoPostingDate}</span>
+          <span class="text-xs absolute bg-[#00000080] text-white px-2 py-1 rounded bottom-2 right-2">${videoPostingDate === 'Invalid Date' ? '1 January 1970' : videoPostingDate}</span>
         </figure>
         <div class="flex gap-3 py-3">
           <div>
@@ -144,7 +144,7 @@ const showVideos = (videos) => {
           </div>
           <div>
             <h2 class="text-[16px] font-bold">${video.title}</h2>
-            <p class="text-[14px] flex gap-1 text-gray-400">${video.authors[0].profile_name} <img class="w-5" src="https://img.icons8.com/?size=96&id=2sZ0sdlG9kWP&format=png"></p>
+            <p class="text-[14px] flex gap-1 text-gray-400">${video.authors[0].profile_name} ${video.authors[0].verified ? `<img class="w-5" src="https://img.icons8.com/?size=96&id=2sZ0sdlG9kWP&format=png">` : ''}</p>
             <p class="text-[14px] text-gray-400">${video.others.views} views</p>
           </div>
         </div>
@@ -155,6 +155,11 @@ const showVideos = (videos) => {
     videoContainer.append(videoCard);
   });
 }
+
+// search video by title
+document.getElementById('search-input').addEventListener('keyup', (event) => {
+  fetchVideos(event.target.value);
+});
 
 
 fetchCategories();
