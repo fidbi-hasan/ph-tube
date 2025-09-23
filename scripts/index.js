@@ -1,4 +1,14 @@
 
+const showLoader = () => {
+  document.getElementById('loader').classList.remove('hidden');
+  document.getElementById('video-container').classList.add('hidden');
+}
+
+const hideLoader = () => {
+  document.getElementById('loader').classList.add('hidden');
+  document.getElementById('video-container').classList.remove('hidden');
+}
+
 // remove active class
 function removeActiveClass() {
   const activeButtons = document.getElementsByClassName('active');
@@ -17,6 +27,8 @@ function fetchCategories() {
 
 // fetch videos
 function fetchVideos(searchText = '') {
+  showLoader();
+
   fetch(`https://openapi.programming-hero.com/api/phero-tube/videos?title=${searchText}`)
   .then((res) => res.json())
   .then((data) => {
@@ -28,6 +40,8 @@ function fetchVideos(searchText = '') {
 
 // fetch videos by category
 const fetchVideosByCategory = (categoryId) => {
+  showLoader();
+
   const url = `https://openapi.programming-hero.com/api/phero-tube/category/${categoryId}`;
 
   fetch(url)
@@ -118,6 +132,8 @@ const showVideos = (videos) => {
       </div>
     `;
 
+    hideLoader();
+    
     return;
   }
 
@@ -154,6 +170,8 @@ const showVideos = (videos) => {
 
     videoContainer.append(videoCard);
   });
+
+  hideLoader();
 }
 
 // search video by title
