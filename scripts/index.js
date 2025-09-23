@@ -1,3 +1,4 @@
+
 // remove active class
 function removeActiveClass() {
   const activeButtons = document.getElementsByClassName('active');
@@ -104,9 +105,9 @@ const showVideos = (videos) => {
   });
 }
 
-fetchCategories();
-// fetchVideos();
 
+fetchCategories();
+fetchVideos();
 /* 
 
   {
